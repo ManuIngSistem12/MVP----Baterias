@@ -43,6 +43,9 @@ public class Usuario {
     @Column(name = "correo", nullable = false, unique = true, length = 100)
     private String correo;
 
+    @Column(name = "username", nullable = false, unique = true, length = 100)
+    private String username;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "rol_id", nullable = false)
     private Rol rol;

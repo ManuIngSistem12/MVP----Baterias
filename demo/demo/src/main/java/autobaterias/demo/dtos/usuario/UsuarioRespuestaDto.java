@@ -8,6 +8,7 @@ public record UsuarioRespuestaDto(
         String telefono,
         String correo,
         String nombreRol,
-        Boolean activo
+        Boolean activo,
+        String username
 ) {
 }

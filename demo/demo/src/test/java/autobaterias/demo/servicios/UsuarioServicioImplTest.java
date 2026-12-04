@@ -50,7 +50,7 @@ class UsuarioServicioImplTest {
     }
 
     private UsuarioCrearDto crearDto(String correo, Integer rolId) {
-        return new UsuarioCrearDto("1053000111", "Ana", "Gomez", "3001234567", correo, rolId, "Secreta123");
+        return new UsuarioCrearDto("1053000111", "Ana", "Gomez", "3001234567", correo, rolId, "Secreta123", null);
     }
 
     private Usuario usuarioExistente() {
@@ -82,6 +82,30 @@ class UsuarioServicioImplTest {
         assertThat(respuesta.correo()).isEqualTo("ana@autobaterias.com");
         assertThat(respuesta.nombreRol()).isEqualTo("ADMINISTRADORA");
         assertThat(respuesta.activo()).isTrue();
+        assertThat(respuesta.username()).isEqualTo("ana@autobaterias.com");
+    }
+
+    @Test
+    void guardarConUsernameExplicitoLoNormaliza() {
+        when(rolRepositorio.findById(1)).thenReturn(Optional.of(administradora));
+        when(codificadorContrasena.encode("Secreta123")).thenReturn("$2a$10$hash");
+        when(usuarioRepositorio.save(any(Usuario.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        UsuarioCrearDto dto = new UsuarioCrearDto("1053000111", "Ana", "Gomez", "3001234567", "ana@autobaterias.com", 1, "Secreta123", " Ana_Gomez ");
+
+        UsuarioRespuestaDto respuesta = usuarioServicio.guardar(dto);
+
+        assertThat(respuesta.username()).isEqualTo("ana_gomez");
+    }
+
+    @Test
+    void guardarConUsernameDuplicadoLanzaConflicto() {
+        when(usuarioRepositorio.existsByUsername("ana_gomez")).thenReturn(true);
+        UsuarioCrearDto dto = new UsuarioCrearDto("1053000111", "Ana", "Gomez", "3001234567", "ana@autobaterias.com", 1, "Secreta123", "ana_gomez");
+
+        assertThatThrownBy(() -> usuarioServicio.guardar(dto))
+                .isInstanceOf(ConflictoExcepcion.class)
+                .hasMessage("Ya existe un usuario con el username 'ana_gomez'");
+        verify(usuarioRepositorio, never()).save(any());
     }
 
     @Test
@@ -145,7 +169,7 @@ class UsuarioServicioImplTest {
     void actualizarConCorreoDeOtroUsuarioLanzaConflicto() {
         when(usuarioRepositorio.findById(5)).thenReturn(Optional.of(usuarioExistente()));
         when(usuarioRepositorio.existsByCorreoAndIdNot("otro@autobaterias.com", 5)).thenReturn(true);
-        UsuarioActualizarDto dto = new UsuarioActualizarDto("1053000111", "Ana", "Gomez", "3001234567", "otro@autobaterias.com", 1);
+        UsuarioActualizarDto dto = new UsuarioActualizarDto("1053000111", "Ana", "Gomez", "3001234567", "otro@autobaterias.com", 1, null);
 
         assertThatThrownBy(() -> usuarioServicio.actualizar(5, dto))
                 .isInstanceOf(ConflictoExcepcion.class);
@@ -156,7 +180,7 @@ class UsuarioServicioImplTest {
         Usuario usuario = usuarioExistente();
         when(usuarioRepositorio.findById(5)).thenReturn(Optional.of(usuario));
         when(rolRepositorio.findById(1)).thenReturn(Optional.of(administradora));
-        UsuarioActualizarDto dto = new UsuarioActualizarDto("1053000111", "Ana Maria", "Gomez", "3109876543", "ana@autobaterias.com", 1);
+        UsuarioActualizarDto dto = new UsuarioActualizarDto("1053000111", "Ana Maria", "Gomez", "3109876543", "ana@autobaterias.com", 1, null);
 
         UsuarioRespuestaDto respuesta = usuarioServicio.actualizar(5, dto);
 
