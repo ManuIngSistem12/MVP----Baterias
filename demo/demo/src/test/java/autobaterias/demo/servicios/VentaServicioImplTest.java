@@ -82,6 +82,7 @@ class VentaServicioImplTest {
     private void prepararVentaValida(int meses) {
         when(clienteRepositorio.findByCedula("1002345678")).thenReturn(Optional.of(carlos));
         when(bateriaRepositorio.findByCodigo("BAT-12V-75AH")).thenReturn(Optional.of(bateria("BAT-12V-75AH", meses, true)));
+        when(bateriaRepositorio.descontarUnaExistencia(12)).thenReturn(1);
         when(resolutorUsuarioActual.resolver("admin_central")).thenReturn(administradora);
         when(ventaRepositorio.save(any(Venta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
     }
@@ -152,6 +153,31 @@ class VentaServicioImplTest {
         assertThatThrownBy(() -> ventaServicio.registrar(
                 new VentaSolicitudDto("1002345678", "BAT-12V-75AH", HOY), "admin_central"))
                 .isInstanceOf(ConflictoExcepcion.class);
+        verify(ventaRepositorio, never()).save(any());
+        verify(bateriaRepositorio, never()).descontarUnaExistencia(any());
+    }
+
+    @Test
+    void registrarDescuentaUnaExistenciaDeLaBateria() {
+        prepararVentaValida(12);
+
+        ventaServicio.registrar(new VentaSolicitudDto("1002345678", "BAT-12V-75AH", HOY), "admin_central");
+
+        verify(bateriaRepositorio).descontarUnaExistencia(12);
+        verify(ventaRepositorio).save(any(Venta.class));
+    }
+
+    @Test
+    void registrarSinExistenciasLanzaConflictoYNoGuardaLaVenta() {
+        when(clienteRepositorio.findByCedula("1002345678")).thenReturn(Optional.of(carlos));
+        when(bateriaRepositorio.findByCodigo("BAT-12V-75AH")).thenReturn(Optional.of(bateria("BAT-12V-75AH", 12, true)));
+        when(bateriaRepositorio.descontarUnaExistencia(12)).thenReturn(0);
+
+        assertThatThrownBy(() -> ventaServicio.registrar(
+                new VentaSolicitudDto("1002345678", "BAT-12V-75AH", HOY), "admin_central"))
+                .isInstanceOf(ConflictoExcepcion.class)
+                .hasMessage("La batería 'BAT-12V-75AH' no tiene existencias disponibles")
+                .extracting("estado").isEqualTo(HttpStatus.CONFLICT);
         verify(ventaRepositorio, never()).save(any());
     }
 

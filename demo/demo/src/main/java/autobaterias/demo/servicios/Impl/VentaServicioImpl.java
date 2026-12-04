@@ -49,6 +49,7 @@ public class VentaServicioImpl implements IVentaServicio {
         }
         Cliente cliente = obtenerCliente(dto.cedulaCliente());
         Bateria bateria = obtenerBateria(dto.codigoBateria());
+        descontarExistencia(bateria);
         Venta venta = Venta.builder()
                 .cliente(cliente)
                 .bateria(bateria)
@@ -95,5 +96,11 @@ public class VentaServicioImpl implements IVentaServicio {
             throw new ConflictoExcepcion("La batería '%s' está inactiva y no puede venderse".formatted(codigoNormalizado));
         }
         return bateria;
+    }
+
+    private void descontarExistencia(Bateria bateria) {
+        if (bateriaRepositorio.descontarUnaExistencia(bateria.getId()) == 0) {
+            throw new ConflictoExcepcion("La batería '%s' no tiene existencias disponibles".formatted(bateria.getCodigo()));
+        }
     }
 }

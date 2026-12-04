@@ -2305,6 +2305,79 @@
           ]
         },
         {
+          "name": "Crear batería sin existencias",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/baterias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baterias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoBateriaVenta}}-SE\",\n  \"modelo\": \"Batería agotada\",\n  \"marcaId\": 1,\n  \"precio\": 450000,\n  \"mesesGarantia\": 12,\n  \"existencias\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta de batería sin existencias (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"{{cedulaCliente}}\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}-SE\",\n  \"fechaVenta\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Indica que no hay existencias', () => pm.expect(pm.response.json().mensaje).to.include('no tiene existencias'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Buscar compras por cédula",
           "request": {
             "method": "GET",
