@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "AutoBaterias - API",
-    "description": "Endpoints de /roles, /usuarios y /baterias con casos correctos y de error. Ejecutar en orden. Respuestas de error: {\"estado\", \"mensaje\"}.",
+    "description": "API AutoBaterías bajo /api/v1 con autenticación JWT. Antes de ejecutar, define adminUsername y adminPassword con los valores ADMIN_USERNAME y ADMIN_CONTRASENA de tu .env. Ejecuta la colección en orden: la primera petición inicia sesión y guarda el token para las demás. Respuestas de error: {\"estado\", \"mensaje\"}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "http://localhost:8080/api/v1"
     },
     {
       "key": "usuarioId",
@@ -20,9 +20,138 @@
     {
       "key": "bateriaId",
       "value": "1"
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin_central"
+    },
+    {
+      "key": "adminPassword",
+      "value": "escribe_aqui_ADMIN_CONTRASENA_de_tu_.env"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Autenticacion",
+      "item": [
+        {
+          "name": "Iniciar sesión como administradora",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }",
+                  "pm.test('Entrega un token Bearer', () => pm.expect(pm.response.json().tipo).to.eql('Bearer'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión con contraseña incorrecta (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"contrasena-incorrecta\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar baterías sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/baterias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baterias"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Roles",
       "item": [
@@ -1760,6 +1889,931 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Registrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"{{cedulaCliente}}\",\n  \"nombreCompleto\": \"Carlos Andrés Mendoza\",\n  \"direccion\": \"Calle 45 # 23-10, Bogotá\",\n  \"correo\": \"carlos.mendoza@email.com\",\n  \"telefono\": \"+573001234567\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const formato = (d) => d.toISOString().slice(0, 10);",
+                  "const desplazar = (dias) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setFullYear(d.getFullYear() - 1); d.setDate(d.getDate() + dias); return formato(d); };",
+                  "const hoy = new Date(); hoy.setHours(12, 0, 0, 0);",
+                  "const sufijo = String(Date.now()).slice(-8);",
+                  "pm.collectionVariables.set('hoy', formato(hoy));",
+                  "pm.collectionVariables.set('cedulaCliente', '9' + sufijo);",
+                  "pm.collectionVariables.set('codigoBateriaVenta', 'PM-' + sufijo);",
+                  "pm.collectionVariables.set('fechaVentaVigente', desplazar(10));",
+                  "pm.collectionVariables.set('fechaVentaExcepcion', desplazar(-5));",
+                  "pm.collectionVariables.set('fechaVentaRechazo', desplazar(-14));",
+                  "const futura = new Date(hoy); futura.setDate(futura.getDate() + 30);",
+                  "pm.collectionVariables.set('fechaFutura', formato(futura));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar cliente con cédula duplicada (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"{{cedulaCliente}}\",\n  \"nombreCompleto\": \"Otro Cliente\",\n  \"direccion\": \"Calle 1\",\n  \"correo\": \"otro@email.com\",\n  \"telefono\": \"3001112233\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar cliente sin correo ni teléfono (400, CA-07)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"55555\",\n  \"nombreCompleto\": \"Sin Contacto\",\n  \"direccion\": \"Calle 2\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Indica los datos faltantes', () => { const m = pm.response.json().mensaje; pm.expect(m).to.include('correo'); pm.expect(m).to.include('telefono'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar cliente por cédula",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{cedulaCliente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{cedulaCliente}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar cliente inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ventas",
+      "item": [
+        {
+          "name": "Crear batería de 12 meses para las ventas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/baterias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baterias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoBateriaVenta}}\",\n  \"modelo\": \"Batería Alto Rendimiento 75Ah\",\n  \"marcaId\": 1,\n  \"precio\": 450000,\n  \"mesesGarantia\": 12,\n  \"existencias\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta con garantía vigente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"{{cedulaCliente}}\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}\",\n  \"fechaVenta\": \"{{fechaVentaVigente}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('ventaVigenteId', pm.response.json().id); }",
+                  "pm.test('Calcula la fecha límite (fecha de venta + 12 meses)', () => { const venta = pm.collectionVariables.get('fechaVentaVigente'); const limite = pm.response.json().fechaLimiteGarantia; pm.expect(Number(limite.slice(0, 4))).to.eql(Number(venta.slice(0, 4)) + 1); pm.expect(limite.slice(5)).to.eql(venta.slice(5)); });",
+                  "pm.test('Registra el responsable', () => pm.expect(pm.response.json().registradoPor).to.eql(pm.collectionVariables.get('adminUsername').toLowerCase()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta vencida hace 5 días",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"{{cedulaCliente}}\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}\",\n  \"fechaVenta\": \"{{fechaVentaExcepcion}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('ventaExcepcionId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta vencida hace 14 días",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"{{cedulaCliente}}\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}\",\n  \"fechaVenta\": \"{{fechaVentaRechazo}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('ventaRechazoId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta con fecha futura (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"{{cedulaCliente}}\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}\",\n  \"fechaVenta\": \"{{fechaFutura}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar venta con cliente inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedulaCliente\": \"000000\",\n  \"codigoBateria\": \"{{codigoBateriaVenta}}\",\n  \"fechaVenta\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar compras por cédula",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas?cedula={{cedulaCliente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "cedula",
+                  "value": "{{cedulaCliente}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve las 3 compras', () => pm.expect(pm.response.json()).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar compras de una cédula sin ventas (404, CA-06)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas?cedula=000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "cedula",
+                  "value": "000000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar compras sin cédula (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Intentar modificar una venta (405, RNF-02)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas/{{ventaVigenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas",
+                "{{ventaVigenteId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaVenta\": \"2020-01-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 405', () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Garantias",
+      "item": [
+        {
+          "name": "Validar garantía vigente (CA-02)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "validar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaVigenteId}},\n  \"fechaSolicitud\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Está vigente con 10 días restantes', () => { const r = pm.response.json(); pm.expect(r.estado).to.eql('VIGENTE'); pm.expect(r.diasRestantes).to.eql(10); pm.expect(r.permitirOtorgar).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Otorgar garantía vigente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/otorgar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "otorgar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaVigenteId}},\n  \"fechaSolicitud\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Queda OTORGADA', () => pm.expect(pm.response.json().resultado).to.eql('OTORGADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Otorgar una garantía ya otorgada (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/otorgar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "otorgar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaVigenteId}},\n  \"fechaSolicitud\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar garantía vencida hace 5 días",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "validar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaExcepcionId}},\n  \"fechaSolicitud\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Vencida con 5 días y admite excepción', () => { const r = pm.response.json(); pm.expect(r.estado).to.eql('VENCIDA'); pm.expect(r.diasTranscurridos).to.eql(5); pm.expect(r.permitirExcepcion).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar excepción sin observación (400, CA-05)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/excepciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "excepciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaExcepcionId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Indica el dato faltante', () => pm.expect(pm.response.json().mensaje).to.include('observacion'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar excepción con responsable (CA-04)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/excepciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "excepciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaExcepcionId}},\n  \"observacion\": \"Cliente VIP. Retraso atribuido a fallas comprobadas en el centro de atención.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Otorgada por excepción con 5 días y responsable', () => { const r = pm.response.json(); pm.expect(r.resultado).to.eql('OTORGADA_POR_EXCEPCION'); pm.expect(r.diasVencimiento).to.eql(5); pm.expect(r.autorizadoPor).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar garantía vencida hace 14 días (CA-03)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "validar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaRechazoId}},\n  \"fechaSolicitud\": \"{{hoy}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Vencida y sin excepción posible', () => { const r = pm.response.json(); pm.expect(r.estado).to.eql('VENCIDA'); pm.expect(r.diasTranscurridos).to.eql(14); pm.expect(r.permitirExcepcion).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar excepción fuera del rango de 8 días (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/garantias/excepciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias",
+                "excepciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ventaId\": {{ventaRechazoId}},\n  \"observacion\": \"Intento fuera de plazo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar historial de garantías (RF-08)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/garantias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye el rechazo automático de la venta vencida hace 14 días', () => { const id = Number(pm.collectionVariables.get('ventaRechazoId')); pm.expect(pm.response.json().some(s => s.ventaId === id && s.resultado === 'RECHAZADA')).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar historial de una venta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/garantias?ventaId={{ventaExcepcionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "garantias"
+              ],
+              "query": [
+                {
+                  "key": "ventaId",
+                  "value": "{{ventaExcepcionId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

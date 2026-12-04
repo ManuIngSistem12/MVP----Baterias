@@ -53,6 +53,10 @@ public class UsuarioServicioImpl implements IUsuarioServicio {
         if (usuarioRepositorio.existsByIdentificacion(identificacion)) {
             throw new ConflictoExcepcion("Ya existe un usuario con la identificación '%s'".formatted(identificacion));
         }
+        String username = usuarioMapeador.resolverUsername(dto.username(), dto.correo());
+        if (usuarioRepositorio.existsByUsername(username)) {
+            throw new ConflictoExcepcion("Ya existe un usuario con el username '%s'".formatted(username));
+        }
         Rol rol = obtenerRol(dto.rolId());
         Usuario usuario = usuarioMapeador.aEntidad(dto, rol, codificadorContrasena.encode(dto.contrasena()));
         return usuarioMapeador.aRespuesta(usuarioRepositorio.save(usuario));
@@ -69,6 +73,12 @@ public class UsuarioServicioImpl implements IUsuarioServicio {
         }
         if (usuarioRepositorio.existsByIdentificacionAndIdNot(identificacion, id)) {
             throw new ConflictoExcepcion("Ya existe un usuario con la identificación '%s'".formatted(identificacion));
+        }
+        if (dto.username() != null) {
+            String username = usuarioMapeador.normalizarUsername(dto.username());
+            if (usuarioRepositorio.existsByUsernameAndIdNot(username, id)) {
+                throw new ConflictoExcepcion("Ya existe un usuario con el username '%s'".formatted(username));
+            }
         }
         usuarioMapeador.actualizarEntidad(usuario, dto, obtenerRol(dto.rolId()));
         return usuarioMapeador.aRespuesta(usuario);

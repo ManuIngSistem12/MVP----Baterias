@@ -29,4 +29,11 @@ public interface IUsuarioRepositorio extends JpaRepository<Usuario, Integer> {
     boolean existsByIdentificacionAndIdNot(String identificacion, Integer id);
 
     boolean existsByRolId(Integer rolId);
+
+    @EntityGraph(attributePaths = "rol")
+    Optional<Usuario> findByUsername(String username);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByUsernameAndIdNot(String username, Integer id);
 }
