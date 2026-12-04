@@ -8,7 +8,7 @@ Toda la API se sirve bajo **`/api/v1`** y exige un **token JWT** (salvo el inici
 
 ## 1. Requisitos previos
 
-- **Java JDK 21** (o superior compatible con `java.version=21`).
+- **Java JDK 21** o superior. El proyecto compila con `release 21`, así que funciona con JDK más nuevos (p. ej. 25 o 26), pero se recomienda JDK 21 LTS para que todo el equipo use la misma versión.
 - **PostgreSQL 15+** (local o mediante **Docker**).
 - **Maven**: no requiere instalación global; el proyecto incluye Maven Wrapper (`mvnw.cmd` en Windows, `./mvnw` en Linux/macOS).
 - **Postman** (para importar y ejecutar la colección de pruebas de la API).
@@ -224,6 +224,8 @@ Ejemplo `POST /usuarios` (`username` es opcional; si no se envía, se usa el cor
 | `PUT` | `/baterias/{id}` | Actualiza una batería existente | `200`, `400`, `404`, `409` |
 | `DELETE` | `/baterias/{id}` | Borrado lógico (`activo = false`); una batería inactiva no se puede vender | `204`, `404` |
 
+> Cada venta registrada descuenta una unidad de `existencias` de forma atómica; una batería con `existencias = 0` no se puede vender (`409`).
+
 ```json
 {
   "codigo": "BAT-12V-75AH",
@@ -255,7 +257,7 @@ Ejemplo `POST /usuarios` (`username` es opcional; si no se envía, se usa el cor
 ### Ventas (`/ventas`) — RF-03, RF-04, RF-05
 | Método | Ruta | Descripción | Códigos |
 |---|---|---|---|
-| `POST` | `/ventas` | Registra la venta. El responsable se toma del token. La **fecha límite = fecha de venta + meses de garantía** de la batería (RN-02). La fecha de venta no puede ser futura | `201`, `400`, `404`, `409` |
+| `POST` | `/ventas` | Registra la venta. El responsable se toma del token. La **fecha límite = fecha de venta + meses de garantía** de la batería (RN-02). La fecha de venta no puede ser futura. **Descuenta una unidad de `existencias`**; si la batería está agotada responde `409` | `201`, `400`, `404`, `409` |
 | `GET` | `/ventas?cedula={cedula}` | Compras del cliente con fecha límite e indicador `garantiaVigente` | `200`, `400`, `404` |
 | `GET` | `/ventas/{id}` | Detalle de una venta | `200`, `404` |
 
