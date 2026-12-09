@@ -1,0 +1,1295 @@
+openapi: 3.1.0
+info:
+  title: API de AutoBaterías
+  version: 1.0.0
+  description: Registro de baterías, clientes y ventas, y validación de garantías.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - token: []
+tags:
+  - name: Autenticación
+  - name: Roles
+  - name: Usuarios
+  - name: Baterías
+  - name: Clientes
+  - name: Ventas
+  - name: Garantías
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Autenticación
+      operationId: iniciarSesion
+      summary: Inicia sesión y entrega el token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginSolicitud'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginRespuesta'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /roles:
+    get:
+      tags:
+        - Roles
+      operationId: listarRoles
+      summary: Lista los roles
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rol'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+    post:
+      tags:
+        - Roles
+      operationId: crearRol
+      summary: Registra un rol
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rol'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /roles/{id}:
+    get:
+      tags:
+        - Roles
+      operationId: buscarRol
+      summary: Consulta un rol
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rol'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags:
+        - Roles
+      operationId: actualizarRol
+      summary: Actualiza un rol
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolSolicitud'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rol'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+    delete:
+      tags:
+        - Roles
+      operationId: eliminarRol
+      summary: Elimina un rol
+      description: Solo si no tiene usuarios asignados.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: Sin contenido
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /usuarios:
+    get:
+      tags:
+        - Usuarios
+      operationId: listarUsuarios
+      summary: Lista los usuarios
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+    post:
+      tags:
+        - Usuarios
+      operationId: crearUsuario
+      summary: Registra un usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCrear'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /usuarios/{id}:
+    get:
+      tags:
+        - Usuarios
+      operationId: buscarUsuario
+      summary: Consulta un usuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags:
+        - Usuarios
+      operationId: actualizarUsuario
+      summary: Actualiza un usuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioActualizar'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+    delete:
+      tags:
+        - Usuarios
+      operationId: eliminarUsuario
+      summary: Elimina un usuario
+      description: 'Borrado lógico: el usuario queda inactivo.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: Sin contenido
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+  /baterias:
+    get:
+      tags:
+        - Baterías
+      operationId: listarBaterias
+      summary: Lista las baterías
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bateria'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      tags:
+        - Baterías
+      operationId: crearBateria
+      summary: Registra una batería
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BateriaSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bateria'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /baterias/{id}:
+    get:
+      tags:
+        - Baterías
+      operationId: buscarBateria
+      summary: Consulta una batería
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bateria'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags:
+        - Baterías
+      operationId: actualizarBateria
+      summary: Actualiza una batería
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BateriaSolicitud'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bateria'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+    delete:
+      tags:
+        - Baterías
+      operationId: eliminarBateria
+      summary: Elimina una batería
+      description: 'Borrado lógico: la batería queda inactiva y no se puede vender.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: Sin contenido
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+  /clientes:
+    get:
+      tags:
+        - Clientes
+      operationId: listarClientes
+      summary: Lista los clientes
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cliente'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      tags:
+        - Clientes
+      operationId: registrarCliente
+      summary: Registra un cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cliente'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /clientes/{cedula}:
+    get:
+      tags:
+        - Clientes
+      operationId: buscarCliente
+      summary: Consulta un cliente por cédula
+      parameters:
+        - name: cedula
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cliente'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+  /ventas:
+    get:
+      tags:
+        - Ventas
+      operationId: buscarVentasPorCedula
+      summary: Busca las compras de un cliente
+      parameters:
+        - name: cedula
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VentaHistorial'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    post:
+      tags:
+        - Ventas
+      operationId: registrarVenta
+      summary: Registra una venta
+      description: Calcula la fecha límite (RN-02) y descuenta una existencia. Responde 409 si la batería está agotada o inactiva. El responsable se toma del token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VentaSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venta'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /ventas/{id}:
+    get:
+      tags:
+        - Ventas
+      operationId: buscarVenta
+      summary: Consulta una venta
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venta'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+  /garantias:
+    get:
+      tags:
+        - Garantías
+      operationId: historialGarantias
+      summary: Historial de solicitudes
+      parameters:
+        - name: ventaId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistorialGarantia'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /garantias/validar:
+    post:
+      tags:
+        - Garantías
+      operationId: validarGarantia
+      summary: Indica si la garantía está vigente o vencida
+      description: Si lleva más de 8 días vencida, registra el rechazo (CA-03).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluarGarantiaSolicitud'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidacionGarantia'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+  /garantias/otorgar:
+    post:
+      tags:
+        - Garantías
+      operationId: otorgarGarantia
+      summary: Otorga una garantía vigente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluarGarantiaSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudGarantia'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /garantias/excepciones:
+    post:
+      tags:
+        - Garantías
+      operationId: registrarExcepcion
+      summary: Otorga por excepción una garantía vencida
+      description: Solo entre 1 y 8 días de vencimiento (RN-06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExcepcionGarantiaSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudGarantia'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+  /garantias/rechazos:
+    post:
+      tags:
+        - Garantías
+      operationId: rechazarGarantia
+      summary: Registra el rechazo de una garantía
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RechazoGarantiaSolicitud'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudGarantia'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    SolicitudInvalida:
+      description: Datos inválidos o faltantes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoAutenticado:
+      description: Credenciales incorrectas, o token ausente, inválido o vencido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    SinPermiso:
+      description: Requiere el rol ADMINISTRADORA
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoEncontrado:
+      description: El recurso no existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflicto:
+      description: La operación entra en conflicto con el estado actual
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required:
+        - estado
+        - mensaje
+      properties:
+        estado:
+          type: integer
+          format: int32
+        mensaje:
+          type: string
+    LoginSolicitud:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          format: password
+    LoginRespuesta:
+      type: object
+      required:
+        - token
+        - tipo
+        - expiraEnSegundos
+      properties:
+        token:
+          type: string
+        tipo:
+          type: string
+          example: Bearer
+        expiraEnSegundos:
+          type: integer
+          format: int64
+          example: 3600
+    RolSolicitud:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 50
+    Rol:
+      type: object
+      required:
+        - id
+        - nombre
+      properties:
+        id:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+    UsuarioCrear:
+      type: object
+      required:
+        - identificacion
+        - nombre
+        - apellido
+        - telefono
+        - correo
+        - rolId
+        - contrasena
+      properties:
+        identificacion:
+          type: string
+          minLength: 1
+          maxLength: 50
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 50
+        apellido:
+          type: string
+          minLength: 1
+          maxLength: 50
+        telefono:
+          type: string
+          minLength: 1
+          maxLength: 50
+        correo:
+          type: string
+          format: email
+          maxLength: 100
+        rolId:
+          type: integer
+          format: int32
+          minimum: 1
+        contrasena:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+        username:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: ^[A-Za-z0-9._@-]+$
+          description: Si no se envía al crear, se usa el correo
+    UsuarioActualizar:
+      type: object
+      required:
+        - identificacion
+        - nombre
+        - apellido
+        - telefono
+        - correo
+        - rolId
+      properties:
+        identificacion:
+          type: string
+          minLength: 1
+          maxLength: 50
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 50
+        apellido:
+          type: string
+          minLength: 1
+          maxLength: 50
+        telefono:
+          type: string
+          minLength: 1
+          maxLength: 50
+        correo:
+          type: string
+          format: email
+          maxLength: 100
+        rolId:
+          type: integer
+          format: int32
+          minimum: 1
+        username:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: ^[A-Za-z0-9._@-]+$
+          description: Si no se envía al crear, se usa el correo
+    Usuario:
+      type: object
+      required:
+        - id
+        - identificacion
+        - nombre
+        - apellido
+        - telefono
+        - correo
+        - nombreRol
+        - activo
+        - username
+      properties:
+        id:
+          type: integer
+          format: int32
+        identificacion:
+          type: string
+        nombre:
+          type: string
+        apellido:
+          type: string
+        telefono:
+          type: string
+        correo:
+          type: string
+        nombreRol:
+          type: string
+        activo:
+          type: boolean
+        username:
+          type: string
+    BateriaSolicitud:
+      type: object
+      required:
+        - codigo
+        - modelo
+        - marcaId
+        - precio
+        - mesesGarantia
+        - existencias
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 50
+        modelo:
+          type: string
+          minLength: 1
+          maxLength: 100
+        marcaId:
+          type: integer
+          format: int32
+          minimum: 1
+        precio:
+          type: number
+          minimum: 0
+          description: Máximo 10 enteros y 2 decimales
+        mesesGarantia:
+          type: integer
+          format: int32
+          minimum: 0
+        existencias:
+          type: integer
+          format: int32
+          minimum: 0
+    Bateria:
+      type: object
+      required:
+        - id
+        - codigo
+        - modelo
+        - marcaId
+        - nombreMarca
+        - precio
+        - mesesGarantia
+        - existencias
+        - activo
+      properties:
+        id:
+          type: integer
+          format: int32
+        codigo:
+          type: string
+        modelo:
+          type: string
+        marcaId:
+          type: integer
+          format: int32
+        nombreMarca:
+          type: string
+        precio:
+          type: number
+        mesesGarantia:
+          type: integer
+          format: int32
+        existencias:
+          type: integer
+          format: int32
+        activo:
+          type: boolean
+    ClienteSolicitud:
+      type: object
+      required:
+        - cedula
+        - nombreCompleto
+        - direccion
+        - correo
+        - telefono
+      properties:
+        cedula:
+          type: string
+          pattern: ^[0-9]{5,15}$
+        nombreCompleto:
+          type: string
+          minLength: 1
+          maxLength: 150
+        direccion:
+          type: string
+          minLength: 1
+          maxLength: 200
+        correo:
+          type: string
+          format: email
+          maxLength: 100
+        telefono:
+          type: string
+          pattern: ^\+?[0-9]{7,15}$
+    Cliente:
+      type: object
+      required:
+        - id
+        - cedula
+        - nombreCompleto
+        - direccion
+        - correo
+        - telefono
+      properties:
+        id:
+          type: integer
+          format: int32
+        cedula:
+          type: string
+        nombreCompleto:
+          type: string
+        direccion:
+          type: string
+        correo:
+          type: string
+        telefono:
+          type: string
+    VentaSolicitud:
+      type: object
+      required:
+        - cedulaCliente
+        - codigoBateria
+        - fechaVenta
+      properties:
+        cedulaCliente:
+          type: string
+          minLength: 1
+        codigoBateria:
+          type: string
+          minLength: 1
+        fechaVenta:
+          type: string
+          format: date
+          description: No puede ser futura
+    Venta:
+      type: object
+      required:
+        - id
+        - cliente
+        - bateria
+        - fechaVenta
+        - fechaLimiteGarantia
+        - fechaHoraRegistro
+        - registradoPor
+      properties:
+        id:
+          type: integer
+          format: int32
+        cliente:
+          type: object
+          required:
+            - cedula
+            - nombreCompleto
+          properties:
+            cedula:
+              type: string
+            nombreCompleto:
+              type: string
+        bateria:
+          type: object
+          required:
+            - codigo
+            - nombre
+          properties:
+            codigo:
+              type: string
+            nombre:
+              type: string
+        fechaVenta:
+          type: string
+          format: date
+        fechaLimiteGarantia:
+          type: string
+          format: date
+        fechaHoraRegistro:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+          description: Fecha y hora local de Bogotá, sin zona horaria
+          example: '2026-12-08T10:45:22'
+        registradoPor:
+          type: string
+    VentaHistorial:
+      type: object
+      required:
+        - id
+        - codigoBateria
+        - nombreBateria
+        - fechaVenta
+        - fechaLimiteGarantia
+        - garantiaVigente
+      properties:
+        id:
+          type: integer
+          format: int32
+        codigoBateria:
+          type: string
+        nombreBateria:
+          type: string
+        fechaVenta:
+          type: string
+          format: date
+        fechaLimiteGarantia:
+          type: string
+          format: date
+        garantiaVigente:
+          type: boolean
+    EvaluarGarantiaSolicitud:
+      type: object
+      required:
+        - ventaId
+        - fechaSolicitud
+      properties:
+        ventaId:
+          type: integer
+          format: int32
+          minimum: 1
+        fechaSolicitud:
+          type: string
+          format: date
+    ExcepcionGarantiaSolicitud:
+      type: object
+      required:
+        - ventaId
+        - observacion
+      properties:
+        ventaId:
+          type: integer
+          format: int32
+          minimum: 1
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+        fechaSolicitud:
+          type: string
+          format: date
+          description: Por defecto, la fecha actual
+    RechazoGarantiaSolicitud:
+      type: object
+      required:
+        - ventaId
+        - motivo
+      properties:
+        ventaId:
+          type: integer
+          format: int32
+          minimum: 1
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 500
+        fechaSolicitud:
+          type: string
+          format: date
+          description: Por defecto, la fecha actual
+    ValidacionGarantia:
+      type: object
+      required:
+        - estado
+        - diasRestantes
+        - diasTranscurridos
+        - permitirOtorgar
+        - permitirExcepcion
+      properties:
+        estado:
+          type: string
+          enum:
+            - VIGENTE
+            - VENCIDA
+        diasRestantes:
+          type: integer
+          format: int64
+        diasTranscurridos:
+          type: integer
+          format: int64
+        permitirOtorgar:
+          type: boolean
+        permitirExcepcion:
+          type: boolean
+    SolicitudGarantia:
+      type: object
+      required:
+        - id
+        - ventaId
+        - resultado
+        - motivoRechazo
+        - fechaSolicitud
+        - diasVencimiento
+        - fechaHoraRegistro
+        - autorizadoPor
+      properties:
+        id:
+          type: integer
+          format: int32
+        ventaId:
+          type: integer
+          format: int32
+        resultado:
+          type: string
+          enum:
+            - OTORGADA
+            - OTORGADA_POR_EXCEPCION
+            - RECHAZADA
+        motivoRechazo:
+          type:
+            - string
+            - 'null'
+        fechaSolicitud:
+          type: string
+          format: date
+        diasVencimiento:
+          type: integer
+          format: int32
+          minimum: 0
+        fechaHoraRegistro:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+          description: Fecha y hora local de Bogotá, sin zona horaria
+          example: '2026-12-08T10:45:22'
+        autorizadoPor:
+          type: string
+    HistorialGarantia:
+      type: object
+      required:
+        - id
+        - ventaId
+        - resultado
+        - motivoRechazo
+        - fechaSolicitud
+        - diasVencimiento
+        - fechaHoraRegistro
+        - usuario
+      properties:
+        id:
+          type: integer
+          format: int32
+        ventaId:
+          type: integer
+          format: int32
+        resultado:
+          type: string
+          enum:
+            - OTORGADA
+            - OTORGADA_POR_EXCEPCION
+            - RECHAZADA
+        motivoRechazo:
+          type:
+            - string
+            - 'null'
+        fechaSolicitud:
+          type: string
+          format: date
+        diasVencimiento:
+          type: integer
+          format: int32
+          minimum: 0
+        fechaHoraRegistro:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+          description: Fecha y hora local de Bogotá, sin zona horaria
+          example: '2026-12-08T10:45:22'
+        usuario:
+          type: string
