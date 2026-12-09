@@ -40,7 +40,8 @@ MVP----Baterias/
             │   └── servicios/         # Reglas de negocio
             ├── main/resources/
             │   ├── application.properties
-            │   └── dataBase/migrations/   # V1 a V7 (Flyway)
+            │   ├── dataBase/migrations/   # V1 a V7 (Flyway)
+            │   └── static/                # Interfaz web
             └── test/java/autobaterias/demo/
 ```
 
@@ -128,6 +129,10 @@ cd demo/demo
 3. Ejecuta `autobaterias.demo.AutoBateriasAplicacion`.
 
 Cuando arranque correctamente verás que Flyway aplicó las migraciones, el mensaje `Administradora inicial '...' creada` (solo la primera vez) y Tomcat escuchando en `http://localhost:8080`. La API queda en **`http://localhost:8080/api/v1`**.
+
+### Interfaz web
+
+Con la aplicación en marcha, abre **`http://localhost:8080/api/v1/`** e ingresa con `ADMIN_USERNAME` y `ADMIN_CONTRASENA` de tu `.env`. Permite registrar baterías, clientes y ventas, buscar las compras por cédula, validar la garantía, decidir (otorgar, autorizar excepción o rechazar) y consultar el historial. Son archivos estáticos (`src/main/resources/static`) que consumen la misma API con el token; las reglas de negocio siguen en el backend.
 
 ---
 

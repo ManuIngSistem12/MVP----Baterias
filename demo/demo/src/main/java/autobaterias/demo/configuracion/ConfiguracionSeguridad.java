@@ -45,6 +45,7 @@ public class ConfiguracionSeguridad {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/estilos.css", "/app.js").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/garantias/excepciones").hasRole(ROL_ADMINISTRADORA)
                         .requestMatchers("/usuarios/**", "/roles/**").hasRole(ROL_ADMINISTRADORA)
