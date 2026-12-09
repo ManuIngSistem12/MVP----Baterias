@@ -2,7 +2,20 @@
 
 API REST en **Spring Boot 4 (Java 21)** para el proyecto **Garantías sin Fricción** (*Grupo 1 – RedPill Tech*). Permite a la administradora del negocio registrar baterías, clientes y ventas con la **fecha límite de garantía calculada automáticamente**, buscar las compras de un cliente por cédula y **validar garantías** (vigente, vencida o excepción de hasta 8 días), dejando trazabilidad de cada decisión.
 
-Toda la API se sirve bajo **`/api/v1`** y exige un **token JWT** (salvo el inicio de sesión).
+Toda la API se sirve bajo **`/api/v1`** y exige un **token JWT** (salvo el inicio de sesión y los archivos de la interfaz web).
+
+## Paquete de entrega
+
+| Necesito... | Ver |
+|---|---|
+| Configurar y ejecutar el proyecto | [Secciones 1 a 5](#1-requisitos-previos) |
+| Entender la arquitectura (C4, niveles 1 y 2) | [`docs/arquitectura.md`](docs/arquitectura.md) |
+| Saber por qué se construyó así (ADR) | [`docs/adr/`](docs/adr/README.md) |
+| Consultar el contrato de la API (OpenAPI 3.1) | [`docs/openapi.yaml`](docs/openapi.yaml) |
+| Saber qué falta, en orden de prioridad | [`docs/backlog-pendiente.md`](docs/backlog-pendiente.md) |
+| Relacionar requisitos e implementación | [Sección 10](#10-trazabilidad-con-el-documento-del-proyecto) |
+
+> Para ver el contrato de forma interactiva, abre `docs/openapi.yaml` en [Swagger Editor](https://editor.swagger.io) o impórtalo en Postman.
 
 ---
 
@@ -19,6 +32,7 @@ Toda la API se sirve bajo **`/api/v1`** y exige un **token JWT** (salvo el inici
 
 ```text
 MVP----Baterias/
+├── docs/                              # Arquitectura, ADR, OpenAPI y backlog pendiente
 └── demo/
     └── demo/                          # Raíz del proyecto Maven / Spring Boot
         ├── .env.example               # Plantilla de variables de entorno
@@ -346,4 +360,4 @@ Invoke-RestMethod -Uri http://localhost:8080/api/v1/roles -Headers @{ Authorizat
 | RNF-03 Rechazo sin alterar datos | Los rechazos solo crean registros en `solicitud_garantia` |
 | RNF-04 Privacidad | JWT obligatorio; `401`/`403` |
 | RNF-05 Validaciones en backend | Bean Validation y reglas en los servicios |
-| RNF-06 Rendimiento | Índices en `venta.cliente_id` y `cliente.cedula` |
+| RNF-06 Rendimiento | Índices en `venta.cliente_id` y `cliente.cedula`; [medido con 5.000 ventas](docs/backlog-pendiente.md#verificación-de-rnf-06) |
