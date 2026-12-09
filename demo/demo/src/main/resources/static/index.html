@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoBaterías</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <main id="vista-ingreso" class="ingreso">
+        <form id="formulario-ingreso" class="panel">
+            <h1>AutoBaterías</h1>
+            <p class="suave">Ventas y validación de garantías</p>
+            <label>Usuario
+                <input name="username" autocomplete="username" required>
+            </label>
+            <label>Contraseña
+                <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <button class="principal">Ingresar</button>
+            <p class="aviso" role="alert" hidden></p>
+        </form>
+    </main>
+
+    <div id="vista-aplicacion" hidden>
+        <header>
+            <strong class="marca">AutoBaterías</strong>
+            <nav aria-label="Secciones">
+                <button data-seccion="garantias">Garantías</button>
+                <button data-seccion="ventas">Ventas</button>
+                <button data-seccion="clientes">Clientes</button>
+                <button data-seccion="baterias">Baterías</button>
+                <button data-seccion="historial">Historial</button>
+            </nav>
+            <span id="sesion"></span>
+            <button id="salir" class="enlace">Salir</button>
+        </header>
+
+        <main class="contenido">
+            <section id="garantias">
+                <h2>Validar garantía</h2>
+                <form id="formulario-busqueda" class="panel linea">
+                    <label>Cédula del cliente
+                        <input name="cedula" inputmode="numeric" required>
+                    </label>
+                    <button class="principal">Buscar compras</button>
+                </form>
+                <p id="aviso-busqueda" class="aviso" role="alert" hidden></p>
+                <div id="compras" hidden>
+                    <h3 id="titulo-compras"></h3>
+                    <div class="tabla">
+                        <table>
+                            <thead>
+                                <tr><th>Venta</th><th>Batería</th><th>Fecha de venta</th><th>Fecha límite</th><th>Garantía hoy</th><th></th></tr>
+                            </thead>
+                            <tbody id="filas-compras"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="dictamen" class="panel" hidden>
+                    <h3 id="titulo-dictamen"></h3>
+                    <form id="formulario-validacion" class="linea">
+                        <label>Fecha de la solicitud
+                            <input name="fechaSolicitud" type="date" required>
+                        </label>
+                        <button class="principal">Validar</button>
+                    </form>
+                    <div id="resultado" hidden>
+                        <p id="estado-garantia"></p>
+                        <p id="detalle-garantia"></p>
+                        <form id="formulario-decision">
+                            <label id="campo-motivo">Observación
+                                <textarea name="motivo" rows="2" maxlength="500"></textarea>
+                            </label>
+                            <div class="acciones">
+                                <button id="otorgar" type="button" class="principal">Otorgar garantía</button>
+                                <button id="excepcion" type="button" class="principal">Autorizar excepción</button>
+                                <button id="rechazar" type="button">Rechazar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <p id="aviso-dictamen" class="aviso" role="alert" hidden></p>
+                </div>
+            </section>
+
+            <section id="ventas" hidden>
+                <h2>Registrar venta</h2>
+                <form id="formulario-venta" class="panel rejilla">
+                    <label>Cédula del cliente
+                        <input name="cedulaCliente" inputmode="numeric" required>
+                    </label>
+                    <label>Batería
+                        <select name="codigoBateria" required></select>
+                    </label>
+                    <label>Fecha de venta
+                        <input name="fechaVenta" type="date" required>
+                    </label>
+                    <button class="principal">Registrar venta</button>
+                </form>
+                <p class="aviso" role="alert" hidden></p>
+            </section>
+
+            <section id="clientes" hidden>
+                <h2>Clientes</h2>
+                <form id="formulario-cliente" class="panel rejilla" novalidate>
+                    <label>Cédula <input name="cedula" inputmode="numeric"></label>
+                    <label>Nombre completo <input name="nombreCompleto"></label>
+                    <label>Dirección <input name="direccion"></label>
+                    <label>Correo <input name="correo" type="email"></label>
+                    <label>Teléfono <input name="telefono" type="tel"></label>
+                    <button class="principal">Registrar cliente</button>
+                </form>
+                <p class="aviso" role="alert" hidden></p>
+                <div class="tabla">
+                    <table>
+                        <thead><tr><th>Cédula</th><th>Nombre</th><th>Dirección</th><th>Correo</th><th>Teléfono</th></tr></thead>
+                        <tbody id="filas-clientes"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="baterias" hidden>
+                <h2>Baterías</h2>
+                <form id="formulario-bateria" class="panel rejilla" novalidate>
+                    <label>Código <input name="codigo"></label>
+                    <label>Modelo <input name="modelo"></label>
+                    <label>Marca
+                        <select name="marcaId">
+                            <option value="1">MAC</option>
+                            <option value="2">WILLARD</option>
+                            <option value="3">BOSCH</option>
+                            <option value="4">VARTA</option>
+                            <option value="5">TUDOR</option>
+                        </select>
+                    </label>
+                    <label>Precio <input name="precio" type="number" min="0" step="0.01"></label>
+                    <label>Meses de garantía <input name="mesesGarantia" type="number" min="0"></label>
+                    <label>Existencias <input name="existencias" type="number" min="0"></label>
+                    <button class="principal">Registrar batería</button>
+                </form>
+                <p class="aviso" role="alert" hidden></p>
+                <div class="tabla">
+                    <table>
+                        <thead><tr><th>Código</th><th>Modelo</th><th>Marca</th><th class="numero">Precio</th><th class="numero">Garantía</th><th class="numero">Existencias</th></tr></thead>
+                        <tbody id="filas-baterias"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="historial" hidden>
+                <h2>Historial de garantías</h2>
+                <p class="aviso" role="alert" hidden></p>
+                <div class="tabla">
+                    <table>
+                        <thead><tr><th>Venta</th><th>Resultado</th><th class="numero">Días vencida</th><th>Motivo u observación</th><th>Registro</th><th>Responsable</th></tr></thead>
+                        <tbody id="filas-historial"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
